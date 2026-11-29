@@ -1,0 +1,298 @@
+<!-- الاسم : ميسون عدنان الغولة الرقم الجامعي: 2301214399 -->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>آلة حاسبة تفاعلية</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Tahoma, sans-serif;
+        }
+        body {
+            background-color: #141722;
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .box {
+            background-color: #1e2233;
+            border: 1px solid #2f354d;
+            border-radius: 20px;
+            padding: 22px;
+            width: 100%;
+            max-width: 350px;
+        }
+        .title {
+            text-align: center;
+            color: #f4b400;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 16px;
+        }
+        .screen {
+            background-color: #121520;
+            border: 1px solid #2f354d;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 18px;
+            text-align: right;
+            direction: ltr;
+        }
+        .sub-screen {
+            color: #9aa3ba;
+            font-size: 13px;
+            min-height: 18px;
+        }
+        .main-screen {
+            color: #ffffff;
+            font-size: 32px;
+            font-weight: bold;
+            overflow-wrap: break-word;
+        }
+        .keys {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            direction: ltr;
+        }
+        button {
+            border: none;
+            border-radius: 10px;
+            height: 55px;
+            font-size: 19px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:hover {
+            opacity: 0.9;
+        }
+        .num {
+            background-color: #2b3044;
+            color: #ffffff;
+        }
+        .clear {
+            background-color: #4a232d;
+            color: #ff5c77;
+        }
+        .op {
+            background-color: #463b22;
+            color: #f4b400;
+        }
+        .zero {
+            grid-column: span 2;
+        }
+        .eq {
+            grid-column: span 2;
+            background-color: #f4b400;
+            color: #141722;
+            font-size: 22px;
+        }
+        .help {
+            margin-top: 20px;
+            background-color: #1b1f2e;
+            border: 1px solid #3c3424;
+            border-radius: 12px;
+            padding: 12px 18px;
+            max-width: 660px;
+            width: 100%;
+            text-align: center;
+        }
+        .help h4 {
+            color: #f4b400;
+            font-size: 13px;
+            margin-bottom: 6px;
+            text-align: right;
+        }
+        .help p {
+            color: #cfd6e6;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+        kbd {
+            background-color: #2c3147;
+            border: 1px solid #444b69;
+            border-radius: 4px;
+            padding: 1px 6px;
+            font-size: 12px;
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="box">
+        <div class="title">آلة حاسبة بلغة JAVASCRIPT</div>
+
+        <div class="screen">
+            <div class="sub-screen" id="subScreen"></div>
+            <div class="main-screen" id="mainScreen">0</div>
+        </div>
+
+        <div class="keys">
+            <button class="clear" onclick="clearAll()">C</button>
+            <button class="clear" onclick="delLast()">⌫</button>
+            <button class="op" onclick="percent()">%</button>
+            <button class="op" onclick="setOp('/')">÷</button>
+
+            <button class="num" onclick="addVal('7')">7</button>
+            <button class="num" onclick="addVal('8')">8</button>
+            <button class="num" onclick="addVal('9')">9</button>
+            <button class="op" onclick="setOp('*')">×</button>
+
+            <button class="num" onclick="addVal('4')">4</button>
+            <button class="num" onclick="addVal('5')">5</button>
+            <button class="num" onclick="addVal('6')">6</button>
+            <button class="op" onclick="setOp('-')">-</button>
+
+            <button class="num" onclick="addVal('1')">1</button>
+            <button class="num" onclick="addVal('2')">2</button>
+            <button class="num" onclick="addVal('3')">3</button>
+            <button class="op" onclick="setOp('+')">+</button>
+
+            <button class="num zero" onclick="addVal('0')">0</button>
+            <button class="num" onclick="addVal('.')">.</button>
+            <button class="eq" onclick="calc()">=</button>
+        </div>
+    </div>
+
+    <div class="help">
+        <h4>اختصارات لوحة المفاتيح</h4>
+        <p>
+            استخدم <kbd>0-9</kbd> لإدخال الأرقام، و <kbd>+ - * /</kbd> للعمليات الحسابية، و <kbd>Enter</kbd> أو <kbd>=</kbd> لحساب النتيجة، و <kbd>Escape</kbd> للمسح، و <kbd>Backspace</kbd> لحذف آخر رقم.
+        </p>
+    </div>
+
+    <script>
+        let current = '0';
+        let prev = '';
+        let op = null;
+        let resetNext = false;
+
+        const mainScreen = document.getElementById('mainScreen');
+        const subScreen = document.getElementById('subScreen');
+
+        function show() {
+            mainScreen.textContent = current;
+            if (op) {
+                let sign = op;
+                if (op === '*') sign = '×';
+                if (op === '/') sign = '÷';
+                subScreen.textContent = prev + ' ' + sign;
+            } else {
+                subScreen.textContent = '';
+            }
+        }
+
+        function addVal(val) {
+            if (current === 'خطأ') current = '0';
+
+            if (resetNext) {
+                current = val === '.' ? '0.' : val;
+                resetNext = false;
+                show();
+                return;
+            }
+
+            if (val === '.' && current.includes('.')) return;
+
+            if (current === '0' && val !== '.') {
+                current = val;
+            } else {
+                current += val;
+            }
+            show();
+        }
+
+        function setOp(nextOp) {
+            if (current === 'خطأ') return;
+            if (op !== null && !resetNext) {
+                calc();
+            }
+            prev = current;
+            op = nextOp;
+            resetNext = true;
+            show();
+        }
+
+        function calc() {
+            if (op === null || resetNext) return;
+
+            let a = parseFloat(prev);
+            let b = parseFloat(current);
+            let res = 0;
+
+            if (op === '+') res = a + b;
+            else if (op === '-') res = a - b;
+            else if (op === '*') res = a * b;
+            else if (op === '/') {
+                if (b === 0) {
+                    current = 'خطأ';
+                    prev = '';
+                    op = null;
+                    show();
+                    return;
+                }
+                res = a / b;
+            }
+
+            current = String(res);
+            op = null;
+            prev = '';
+            resetNext = true;
+            show();
+        }
+
+        function clearAll() {
+            current = '0';
+            prev = '';
+            op = null;
+            resetNext = false;
+            show();
+        }
+
+        function delLast() {
+            if (resetNext || current === 'خطأ') {
+                clearAll();
+                return;
+            }
+            if (current.length === 1) {
+                current = '0';
+            } else {
+                current = current.slice(0, -1);
+            }
+            show();
+        }
+
+        function percent() {
+            if (current === 'خطأ') return;
+            current = String(parseFloat(current) / 100);
+            show();
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if ((e.key >= '0' && e.key <= '9') || e.key === '.') {
+                addVal(e.key);
+            } else if (e.key === '+' || e.key === '-' || e.key === '*' || e.key === '/') {
+                setOp(e.key);
+            } else if (e.key === 'Enter' || e.key === '=') {
+                e.preventDefault();
+                calc();
+            } else if (e.key === 'Escape') {
+                clearAll();
+            } else if (e.key === 'Backspace') {
+                delLast();
+            } else if (e.key === '%') {
+                percent();
+            }
+        });
+    </script>
+</body>
+</html>
